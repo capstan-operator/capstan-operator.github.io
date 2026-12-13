@@ -153,7 +153,8 @@ html[data-theme="dark"] .ver-menu ul {
 .ver-menu li a.active { color: var(--ink); font-weight: 500; }
 .ver-menu .ver-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
 
-.theme-toggle {
+.theme-toggle,
+.icon-link {
   position: relative;
   width: 32px;
   height: 32px;
@@ -163,11 +164,15 @@ html[data-theme="dark"] .ver-menu ul {
   color: var(--ink-2);
   border: 1px solid var(--rule);
   cursor: pointer;
+  text-decoration: none;
   transition: color .14s ease, border-color .14s ease, transform .14s cubic-bezier(0.2, 0, 0, 1);
 }
-.theme-toggle::before { content: ""; position: absolute; inset: -4px; }
-.theme-toggle:hover { color: var(--ink); border-color: var(--hairline); }
-.theme-toggle:active { transform: scale(0.96); }
+.theme-toggle::before,
+.icon-link::before { content: ""; position: absolute; inset: -4px; }
+.theme-toggle:hover,
+.icon-link:hover { color: var(--ink); border-color: var(--hairline); }
+.theme-toggle:active,
+.icon-link:active { transform: scale(0.96); }
 html[data-theme="dark"] .icon-moon { display: none; }
 html[data-theme="light"] .icon-sun { display: none; }
 
@@ -300,6 +305,7 @@ html[data-theme="dark"] .site-header {
   .footer-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
+  .site-header .icon-link { display: none; }
   .docbar .header-right .btn-sm { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

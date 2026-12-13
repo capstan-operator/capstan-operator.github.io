@@ -1,6 +1,7 @@
 import { docUrl, docsNav, getNavGroups } from '../../lib/docs';
 import { Brand } from './brand';
 import { Button } from './button';
+import { DiscordIcon } from './icons';
 import { MobileDocsNav } from './mobile-docs-nav';
 import { Navbar } from './navbar';
 import { SearchModal } from './search-modal';
@@ -14,6 +15,7 @@ export interface HeaderProps {
 }
 
 const GITHUB_URL = 'https://github.com/capstan-operator/capstan';
+const DISCORD_URL = 'https://discord.gg/Q38Ww92zFT';
 
 export function Header({ mode, version = docsNav.defaultVersion, activeSlug = '' }: HeaderProps) {
   const isHome = mode === 'home';
@@ -52,6 +54,9 @@ export function Header({ mode, version = docsNav.defaultVersion, activeSlug = ''
         <div className="header-right">
           {!isHome && <MobileDocsNav groups={groups} version={version} activeSlug={activeSlug} />}
           <SearchModal version={version} compact={isHome} />
+          <a className="icon-link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+            <DiscordIcon />
+          </a>
           <ThemeToggle />
           {isHome ? (
             <Button size="sm" href={docsHref} iconTrailing="›">
