@@ -5,7 +5,7 @@ export interface InstallCommandProps {
   label?: string;
 }
 
-export function InstallCommand({ command = 'capstan new website-operator', label = 'Install command' }: InstallCommandProps) {
+export function InstallCommand({ command = 'capstan new hello-world', label = 'Install command' }: InstallCommandProps) {
   return (
     <div className="cmd" role="region" aria-label={label}>
       <span className="prompt" aria-hidden="true">
