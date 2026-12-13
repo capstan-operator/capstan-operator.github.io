@@ -1,4 +1,4 @@
-website-operator/
+hello-world/
 ├── AGENTS.md
 ├── CLAUDE.md
 └── .agents/
