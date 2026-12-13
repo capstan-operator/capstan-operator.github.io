@@ -1,0 +1,100 @@
+---
+import '../../../styles/docs.css';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { DocsNavlist } from '../../../components/ui/docs-navlist';
+import { Header } from '../../../components/ui/header';
+import { Link } from '../../../components/ui/link';
+import { Pagination } from '../../../components/ui/pagination';
+import { docUrl, getNavGroups } from '../../../lib/docs';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  const byVersion = new Map<string, CollectionEntry<'docs'>[]>();
+
+  for (const entry of entries) {
+    const list = byVersion.get(entry.data.version) ?? [];
+    list.push(entry);
+    byVersion.set(entry.data.version, list);
+  }
+
+  return [...byVersion.values()].flatMap((versionEntries) => {
+    const sorted = [...versionEntries].sort((a, b) => a.data.order - b.data.order);
+    return sorted.map((entry, idx) => ({
+      params: {
+        version: entry.data.version,
+        slug: entry.data.slug,
+      },
+      props: {
+        entry,
+        prev: idx > 0 ? sorted[idx - 1].data : null,
+        next: idx < sorted.length - 1 ? sorted[idx + 1].data : null,
+      },
+    }));
+  });
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, group, version, slug } = entry.data;
+const groups = getNavGroups(version);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+<BaseLayout
+  title={`${title} | Capstan docs`}
+  description={`Capstan ${version} documentation: ${title}.`}
+  bodyClass="docs"
+  defaultTheme="dark"
+  version={version}
+>
+  <Link variant="skip" href="#content">Skip to content</Link>
+  <Header client:load mode="docs" version={version} activeSlug={slug} />
+
+  <div class="doc-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Documentation">
+      <DocsNavlist className="sidebar-groups" groups={groups} version={version} activeSlug={slug} />
+    </aside>
+
+    <main id="content" class="content" tabindex="-1">
+      <article class="page" data-pagefind-body data-pagefind-filter={`version:${version}`}>
+        <div class="page-main">
+          <p class="doc-eyebrow">{group}</p>
+          <h1>{title}</h1>
+          <div class="prose">
+            <Content />
+          </div>
+          <Pagination
+            previous={prev && { href: docUrl(prev.slug, prev.version), title: prev.title }}
+            next={next && { href: docUrl(next.slug, next.version), title: next.title }}
+          />
+        </div>
+
+        <aside class="toc" aria-label="On this page" data-pagefind-ignore>
+          {toc.length > 0 && (
+            <>
+              <p class="toc-eyebrow">On this page</p>
+              <ul>
+                {toc.map((h) => (
+                  <li class={`l${h.depth}`}>
+                    <a href={`#${h.slug}`} data-target={h.slug}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </aside>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    import { initScrollSpy } from '../../../scripts/scroll-spy';
+
+    initScrollSpy({
+      linkSelector: '.toc a[data-target]',
+      attr: 'data-target',
+      targetSelector: '.prose h2[id], .prose h3[id]',
+      rootMargin: '-116px 0px -68% 0px',
+    });
+  </script>
+</BaseLayout>

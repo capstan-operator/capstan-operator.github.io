@@ -1,0 +1,8 @@
+func (s *BucketSpec) Rules() schema.Rules {
+	return schema.For(s,
+		schema.Field(&s.Class, schema.In("standard", "archive")),
+		schema.Field(&s.Retention, schema.Min(1), schema.Default(30)),
+		schema.CEL("self.class != 'archive' || self.retention >= 90",
+			"archive keeps objects for 90 days"),
+	)
+}

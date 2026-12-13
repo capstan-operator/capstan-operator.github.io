@@ -1,0 +1,14 @@
+$ capstan explain staticsite/spoon
+StaticSite default/spoon   Ready=False  Progressing  (15s ago)
+generation 1, observed 1, last reconcile 14s ago, took 3.327s, next in 2m (RequeueAfter)
+
+Applied
+  Deployment  default/spoon  InProgress  Available: 0/1
+  Service     default/spoon  Current     Service is ready
+  Ingress     default/spoon  Current     Resource is current
+
+Ready
+  Progressing: Deployment spoon: Available: 0/1, computed by kstatus
+
+Errors
+  none in the last 2 reconciles

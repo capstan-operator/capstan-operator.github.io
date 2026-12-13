@@ -1,0 +1,95 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/overlays.css';
+import { Footer } from '../components/ui/footer';
+import { docsNav, docUrl } from '../lib/docs';
+
+interface Props {
+  title: string;
+  description: string;
+  bodyClass: 'home' | 'docs';
+  defaultTheme?: 'light' | 'dark';
+  version?: string;
+}
+
+const {
+  title,
+  description,
+  bodyClass,
+  defaultTheme = 'light',
+  version = docsNav.defaultVersion,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-theme={defaultTheme}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2321201c'/%3E%3Cg fill='none' stroke='%23fdfdfc' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 4.2L25.6 9L16 13.8L6.4 9Z'/%3E%3Cpath d='M6.4 9v3.2L16 17l9.6-4.8V9'/%3E%3Cpath d='M10 14c1.9 2.3 1.9 5.3 0 7.6M22 14c-1.9 2.3-1.9 5.3 0 7.6'/%3E%3Cpath d='M16 13.8V28.6'/%3E%3Cpath d='M10 19.2L6.4 21L16 25.8L25.6 21L22 19.2'/%3E%3Cpath d='M6.4 21v2.8L16 28.6l9.6-4.8V21'/%3E%3C/g%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap"
+  />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <script is:inline>
+    (function () {
+      try {
+        var saved = localStorage.getItem('capstan-theme') || localStorage.getItem('capstan-docs-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class={bodyClass}>
+  <slot />
+
+  <Footer
+    brand="Capstan"
+    tagline="One clear way to write, test, and debug Kubernetes operators."
+    legal="Capstan · MIT license"
+    columns={[
+      {
+        heading: 'Documentation',
+        items: [
+          { label: 'Installation', href: docUrl('installation', version) },
+          { label: 'Custom resources', href: docUrl('resources', version) },
+          { label: 'Reconciliation', href: docUrl('reconciling', version) },
+          { label: 'Testing', href: docUrl('testing', version) },
+        ],
+      },
+      {
+        heading: 'Capabilities',
+        items: [
+          { label: 'Schema rules and CEL', href: docUrl('rules', version) },
+          { label: 'Admission webhooks', href: docUrl('webhooks', version) },
+          { label: 'API versions', href: docUrl('versions', version) },
+          { label: 'Multiple clusters', href: docUrl('multicluster', version) },
+        ],
+      },
+      {
+        heading: 'Project',
+        items: [
+          { label: 'GitHub', href: 'https://github.com/capstan-operator/capstan' },
+          { label: 'Local development', href: docUrl('development', version) },
+          { label: 'Deployment', href: docUrl('deployment', version) },
+          { label: 'MIT license' },
+        ],
+      },
+    ]}
+  />
+
+  <script>
+    import '../scripts/ui';
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+func Reconcile(r *operator.Request, site *v1.StaticSite) *operator.Result {
+	return operator.Apply(
+		deployment(site),
+		service(site),
+	)
+}

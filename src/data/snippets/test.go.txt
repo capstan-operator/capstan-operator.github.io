@@ -1,0 +1,8 @@
+func TestASandboxExpires(t *testing.T) {
+	cluster := tests.New(t)
+
+	cluster.Create(factory.Sandbox())
+	cluster.Travel(3 * time.Hour)
+
+	cluster.AssertCondition[v1.Sandbox]("preview-42", "Ready", metav1.ConditionFalse, "Expired")
+}

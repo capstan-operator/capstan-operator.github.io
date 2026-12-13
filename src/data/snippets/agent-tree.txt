@@ -1,0 +1,11 @@
+website-operator/
+├── AGENTS.md
+├── CLAUDE.md
+└── .agents/
+    └── skills/
+        ├── writing-operators/
+        │   └── scripts/
+        │       └── framework-path.sh
+        ├── testing-operators/
+        ├── webhooks-and-versions/
+        └── upgrading-go-operator/

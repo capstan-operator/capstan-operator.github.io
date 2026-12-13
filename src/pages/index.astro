@@ -1,0 +1,273 @@
+---
+import '../styles/home.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Code } from 'astro-expressive-code/components';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { CodeWindow } from '../components/ui/code-window';
+import { Header } from '../components/ui/header';
+import { InstallCommand } from '../components/ui/install-command';
+import { Link } from '../components/ui/link';
+import { Prompt } from '../components/ui/prompt';
+import { docsNav, docUrl } from '../lib/docs';
+import rulesRaw from '../data/snippets/rules.go.txt?raw';
+import applyRaw from '../data/snippets/apply.go.txt?raw';
+import testRaw from '../data/snippets/test.go.txt?raw';
+import devRaw from '../data/snippets/dev.sh.txt?raw';
+import explainRaw from '../data/snippets/debug-explain.txt?raw';
+import agentTreeRaw from '../data/snippets/agent-tree.txt?raw';
+import agentDocsRaw from '../data/snippets/agent-docs.sh.txt?raw';
+
+const version = docsNav.defaultVersion;
+const rulesCode = rulesRaw.trimEnd();
+const applyCode = applyRaw.trimEnd();
+const testCode = testRaw.trimEnd();
+const devCode = devRaw.trimEnd();
+const explainCode = explainRaw.trimEnd();
+const agentTree = agentTreeRaw.trimEnd();
+const agentDocs = agentDocsRaw.trimEnd();
+const agentPrompt =
+  'Run capstan new website-operator, read AGENTS.md, then add a Website resource that creates a Deployment and a Service. Write the tests first.';
+---
+<BaseLayout
+  title="Capstan: Kubernetes operator framework for people and coding agents"
+  description="Build and test an operator in Go. Capstan gives people and coding agents a shared structure, common tools, and tests that run without a Kubernetes cluster."
+  bodyClass="home"
+  defaultTheme="light"
+  version={version}
+>
+  <Link variant="skip" href="#main">Skip to content</Link>
+  <Header client:load mode="home" version={version} />
+
+  <div class="page-frame">
+    <section class="hero">
+      <canvas class="stage-canvas" id="hero-ascii" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <h1>Capstan: Kubernetes operator framework for people and coding agents.</h1>
+        <p class="hero-lede">
+          <strong>Build and test an operator in Go.</strong> Capstan gives people and coding agents a shared structure, common tools, and tests that run without a Kubernetes cluster.
+        </p>
+        <div class="hero-actions">
+          <div class="hero-buttons">
+            <Button href={docUrl('installation', version)} iconTrailing="›">Build your first operator</Button>
+          </div>
+          <InstallCommand client:idle />
+        </div>
+        <p class="hero-micro">Built on controller-runtime</p>
+      </div>
+    </section>
+
+    <section class="pillars-strip" aria-label="Why Capstan">
+      <Card
+        eyebrow="Opinionated"
+        heading="One clear layout"
+        text="Every project puts API types, controllers, tests and commands in the same places."
+        proof="$ capstan make:resource Website"
+        link={{ href: docUrl('structure', version), label: "See the layout" }}
+      />
+
+      <Card
+        eyebrow="Easy to read"
+        heading="Rules and behavior in Go"
+        text="A reconcile function shows which Kubernetes objects a resource needs."
+        proof="return operator.Apply(deploy, svc)"
+        link={{ href: "#write", label: "See a reconcile" }}
+      />
+
+      <Card
+        eyebrow="Batteries included"
+        heading="Common tools are ready to use"
+        text="Schemas, RBAC, webhooks, tests, logs, metrics and a CLI come with the framework."
+        proof="$ capstan build"
+        link={{ href: "#more", label: "See the feature list" }}
+      />
+
+      <Card
+        eyebrow="Agents"
+        heading="Useful to coding agents"
+        text="The enforced layout tells an agent where code belongs. Tests without a cluster let it check changes. You review the same code and results."
+        proof="$ go test ./..."
+        link={{ href: "#agents", label: "See agent support" }}
+      />
+    </section>
+
+    <div class="doc-columns" id="main">
+      <aside class="section-rail" aria-label="Sections">
+        <nav class="rail-nav">
+          <a href="#write" class="active" data-section="write">Define</a>
+          <a href="#test" data-section="test">Test</a>
+          <a href="#run" data-section="run">Run</a>
+          <a href="#agents" data-section="agents">Coding agents</a>
+          <a href="#more" data-section="more">Tools</a>
+          <a href="#faq" data-section="faq">FAQ</a>
+        </nav>
+      </aside>
+
+      <main class="main-col">
+        <section class="band" id="write">
+          <div class="band-head">
+            <h2 class="statement-title">Define and reconcile. <span>A Go type and a Go function.</span></h2>
+          </div>
+          <div class="split-row">
+            <div class="split-copy">
+              <h3>Define a resource.</h3>
+              <p>Add a Go type for the settings users put in their custom resource. Add field rules in Go, and Capstan generates the CRD: the schema Kubernetes uses to accept or reject the resource.</p>
+              <Link variant="arrow" href={docUrl('rules', version)}>Schema rules</Link>
+            </div>
+            <div class="split-code">
+              <CodeWindow client:idle code={rulesCode} title="api/v1/bucket.go"><Code code={rulesCode} lang="go" frame="none" /></CodeWindow>
+            </div>
+          </div>
+          <div class="split-row">
+            <div class="split-copy">
+              <h3>Describe what it creates.</h3>
+              <p>Write a regular Go function that returns the Deployment, Service, or other objects the resource needs. Capstan applies them, tracks them and deletes the ones you stop returning.</p>
+              <Link variant="arrow" href={docUrl('reconciling', version)}>Reconciling</Link>
+            </div>
+            <div class="split-code">
+              <CodeWindow client:idle code={applyCode} title="controllers/staticsite/reconcile.go"><Code code={applyCode} lang="go" frame="none" /></CodeWindow>
+            </div>
+          </div>
+        </section>
+
+        <section class="band" id="test">
+          <div class="band-head">
+            <h2 class="statement-title">Test. <span>Against a real API server, without a cluster.</span></h2>
+          </div>
+          <div class="split-row">
+            <div class="split-copy">
+              <h3>Create objects, move the clock, check the result.</h3>
+              <p>A test can freeze time and move it forward, so a retry after an hour does not need an hour. Fakes for HTTP calls, pod logs and commands fail on anything you did not expect.</p>
+              <Link variant="arrow" href={docUrl('testing', version)}>Testing</Link>
+            </div>
+            <div class="split-code">
+              <CodeWindow client:idle code={testCode} title="tests/feature/sandbox_test.go"><Code code={testCode} lang="go" frame="none" /></CodeWindow>
+            </div>
+          </div>
+        </section>
+
+        <section class="band" id="run">
+          <div class="band-head">
+            <h2 class="statement-title">Run. <span>In your cluster, and ask why when something is stuck.</span></h2>
+          </div>
+          <div class="split-row">
+            <div class="split-copy">
+              <h3>capstan dev restarts on save.</h3>
+              <p>It installs your CRDs in the cluster you choose and restarts the operator when a file changes. A local kind cluster is enough.</p>
+              <Link variant="arrow" href={docUrl('development', version)}>Local development</Link>
+            </div>
+            <div class="split-code">
+              <CodeWindow client:idle code={devCode} title="terminal"><Code code={devCode} lang="bash" frame="none" /></CodeWindow>
+            </div>
+          </div>
+          <div class="split-row">
+            <div class="split-copy">
+              <h3>capstan explain answers "why".</h3>
+              <p>It shows what the last run read, what it applied and how Ready was decided. It works under capstan dev and in a real cluster.</p>
+              <Link variant="arrow" href={docUrl('debugging', version)}>Debugging</Link>
+            </div>
+            <div class="split-code">
+              <CodeWindow client:idle code={explainCode} title="terminal"><Code code={explainCode} lang="text" frame="none" /></CodeWindow>
+            </div>
+          </div>
+        </section>
+
+        <section class="band" id="agents">
+          <div class="band-head">
+            <h2 class="statement-title">Coding agents. <span>The project tells the agent how it works.</span></h2>
+          </div>
+          <div class="split-row">
+            <div class="split-copy">
+              <h3>Instructions and skills in every project.</h3>
+              <p><code>capstan new</code> writes <code>AGENTS.md</code>, <code>CLAUDE.md</code> and skills. The docs ship in the Go module, so they match <code>go.mod</code>.</p>
+              <Link variant="arrow" href={docUrl('development', version, 'developing-with-ai-agents')}>Working with agents</Link>
+            </div>
+            <div class="split-code stack">
+              <CodeWindow client:idle code={agentTree} title="capstan new website-operator"><Code code={agentTree} lang="text" frame="none" /></CodeWindow>
+              <CodeWindow client:idle code={agentDocs} title="terminal"><Code code={agentDocs} lang="bash" frame="none" /></CodeWindow>
+            </div>
+          </div>
+          <div class="split-row">
+            <div class="split-copy">
+              <h3>Start your agent with one line.</h3>
+              <p>Paste this into Claude Code, Codex or any coding agent.</p>
+            </div>
+            <div class="split-code">
+              <Prompt client:idle text={agentPrompt} />
+            </div>
+          </div>
+        </section>
+
+        <section class="band" id="more">
+          <div class="band-head">
+            <h2 class="statement-title">Included tools. <span>Part of the framework, with fakes and test helpers where useful.</span></h2>
+          </div>
+          <ul class="more-list">
+            <li>
+              <p class="more-name">Build and operate</p>
+              <p class="more-line"><a href={docUrl('console', version)}>CLI commands</a>, <a href={docUrl('resources', version)}>custom-resource schemas</a>, <a href={docUrl('deployment', version)}>RBAC</a>, <a href={docUrl('webhooks', version)}>webhooks and certificates</a>, <a href={docUrl('reconciling', version)}>reconciliation</a>, <a href={docUrl('results', version)}>readiness</a>, <a href={docUrl('versions', version)}>API versions</a>, <a href={docUrl('multicluster', version)}>multi-cluster support</a> and <a href={docUrl('console', version, 'scheduling-tasks')}>scheduled tasks</a>.</p>
+            </li>
+            <li>
+              <p class="more-name">Application behavior</p>
+              <p class="more-line"><a href={docUrl('events', version)}>Events</a>, <a href={docUrl('testing', version, 'faking-http-calls')}>HTTP requests</a>, process execution and <a href={docUrl('time', version)}>a clock you can move in tests</a>.</p>
+            </li>
+            <li>
+              <p class="more-name">Test and observe</p>
+              <p class="more-line"><a href={docUrl('testing', version)}>API-server tests without a cluster</a>, fakes for HTTP and process calls, <a href={docUrl('logging', version)}>structured logs</a>, <a href={docUrl('metrics', version)}>metrics</a>, tracing and <a href={docUrl('debugging', version)}>debugging traces</a>.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="band" id="faq">
+          <div class="band-head">
+            <h2 class="statement-title">Questions. <span>Short answers for your first operator.</span></h2>
+          </div>
+          <div class="faq-list">
+            <details>
+              <summary>Do I need to know controller-runtime?</summary>
+              <p>No. Capstan is built on it, and you can reach it when you need to, but the docs start from zero.</p>
+            </details>
+            <details>
+              <summary>Do I need a cluster to start?</summary>
+              <p>No for tests: <code>go test</code> starts its own API server. For <code>capstan dev</code>, any cluster works, and the starter includes a kind config for a local one.</p>
+            </details>
+            <details>
+              <summary>I already have a kubebuilder operator. Should I move it?</summary>
+              <p>No. Keep a working operator where it is. Try Capstan on the next one.</p>
+            </details>
+            <details>
+              <summary>Which versions are supported?</summary>
+              <p>Capstan requires Go 1.27 or later for generic methods such as <code>r.Owned[T]()</code>. It is tested with Kubernetes 1.37 through envtest.</p>
+            </details>
+            <details>
+              <summary>How do I deploy it?</summary>
+              <p><code>capstan build</code> writes CRDs, RBAC, and webhook manifests. Run the compiled binary from your Deployment. <a href={docUrl('deployment', version)}>Deployment docs</a>.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="band cta-band" id="start">
+          <div class="cta-inner">
+            <h2 class="statement-title">Build your first operator. <span>One command gives you a project with schema, tests, a dev loop and agent docs.</span></h2>
+            <div class="hero-actions">
+              <Button href={docUrl('installation', version)} iconTrailing="›">Read the getting started guide</Button>
+              <InstallCommand client:idle />
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    import { initScrollSpy } from '../scripts/scroll-spy';
+    import '../scripts/ascii-capstan';
+
+    initScrollSpy({
+      linkSelector: '.rail-nav a[data-section]',
+      attr: 'data-section',
+      rootMargin: '-96px 0px -68% 0px',
+    });
+  </script>
+</BaseLayout>
