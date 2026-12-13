@@ -1,7 +1,7 @@
 import { docUrl, docsNav, getNavGroups } from '../../lib/docs';
 import { Brand } from './brand';
 import { Button } from './button';
-import { DiscordIcon } from './icons';
+import { DiscordIcon, GitHubIcon } from './icons';
 import { MobileDocsNav } from './mobile-docs-nav';
 import { Navbar } from './navbar';
 import { SearchModal } from './search-modal';
@@ -38,7 +38,7 @@ export function Header({ mode, version = docsNav.defaultVersion, activeSlug = ''
               <>
                 <Navbar.Item href={docsHref}>Docs</Navbar.Item>
                 <Navbar.Item href="#agents">Agents</Navbar.Item>
-                <Navbar.Item href={GITHUB_URL}>GitHub</Navbar.Item>
+                <Navbar.Item href={GITHUB_URL} className="nav-icon-link"><GitHubIcon />GitHub</Navbar.Item>
               </>
             ) : (
               <>
@@ -46,7 +46,7 @@ export function Header({ mode, version = docsNav.defaultVersion, activeSlug = ''
                 <Navbar.Item href={docsHref} current>
                   Docs
                 </Navbar.Item>
-                <Navbar.Item href={GITHUB_URL}>GitHub</Navbar.Item>
+                <Navbar.Item href={GITHUB_URL} className="nav-icon-link"><GitHubIcon />GitHub</Navbar.Item>
               </>
             )}
           </Navbar>
@@ -64,7 +64,7 @@ export function Header({ mode, version = docsNav.defaultVersion, activeSlug = ''
             </Button>
           ) : (
             <Button size="sm" href={GITHUB_URL} iconTrailing="↗">
-              GitHub
+              <GitHubIcon />GitHub
             </Button>
           )}
         </div>
