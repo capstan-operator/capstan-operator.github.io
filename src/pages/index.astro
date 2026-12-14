@@ -19,6 +19,22 @@ import agentTreeRaw from '../data/snippets/agent-tree.txt?raw';
 import agentDocsRaw from '../data/snippets/agent-docs.sh.txt?raw';
 
 const version = docsNav.defaultVersion;
+const title = 'Capstan: Kubernetes operator framework for people and agents';
+const description =
+  'Build and test an operator in Go. Capstan gives people and coding agents a shared structure, common tools, and tests that run without a Kubernetes cluster.';
+const siteUrl = new URL('/', Astro.site).href;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Capstan', url: siteUrl },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: 'Capstan',
+    description,
+    codeRepository: 'https://github.com/capstan-operator/capstan',
+    programmingLanguage: 'Go',
+    license: 'https://github.com/capstan-operator/capstan/blob/0.x/LICENSE.md',
+  },
+];
 const rulesCode = rulesRaw.trimEnd();
 const applyCode = applyRaw.trimEnd();
 const testCode = testRaw.trimEnd();
@@ -30,8 +46,9 @@ const agentPrompt =
   'Run capstan new website-operator, read AGENTS.md, then add a Website resource that creates a Deployment and a Service. Write the tests first.';
 ---
 <BaseLayout
-  title="Capstan: Kubernetes operator framework for people and coding agents"
-  description="Build and test an operator in Go. Capstan gives people and coding agents a shared structure, common tools, and tests that run without a Kubernetes cluster."
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
   bodyClass="home"
   defaultTheme="light"
   version={version}

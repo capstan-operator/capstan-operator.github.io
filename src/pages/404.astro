@@ -1,0 +1,32 @@
+---
+import '../styles/home.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Button } from '../components/ui/button';
+import { Header } from '../components/ui/header';
+import { Link } from '../components/ui/link';
+import { docUrl } from '../lib/docs';
+---
+<BaseLayout
+  title="Page not found | Capstan"
+  description="This page does not exist. Go to the Capstan home page or read the installation guide."
+  bodyClass="home"
+  noindex
+>
+  <Link variant="skip" href="#main">Skip to content</Link>
+  <Header client:load mode="home" />
+
+  <div class="page-frame">
+    <main class="hero" id="main">
+      <div class="hero-inner">
+        <h1>Page not found</h1>
+        <p class="hero-lede">This page does not exist or has moved.</p>
+        <div class="hero-actions">
+          <div class="hero-buttons">
+            <Button href="/" iconTrailing="›">Go to the home page</Button>
+            <Link variant="arrow" href={docUrl('installation')}>Read the installation guide</Link>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</BaseLayout>
