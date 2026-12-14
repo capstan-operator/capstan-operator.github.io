@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
-import { unified } from '@astrojs/markdown-remark';
+import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -8,13 +8,17 @@ import expressiveCode from 'astro-expressive-code';
 import pagefind from 'astro-pagefind';
 import ecConfig from './ec.config.ts';
 import remarkDocs from './src/plugins/remark-docs.ts';
+import rehypeHeadingAnchors from './src/plugins/rehype-heading-anchors.ts';
 
 const ecConfigPath = fileURLToPath(new URL('./ec.config.ts', import.meta.url));
 
 export default defineConfig({
   site: 'https://capstan-operator.github.io',
   markdown: {
-    processor: unified({ remarkPlugins: [remarkDocs] }),
+    processor: unified({
+      remarkPlugins: [remarkDocs],
+      rehypePlugins: [rehypeHeadingIds, rehypeHeadingAnchors],
+    }),
   },
   integrations: [
     expressiveCode({
