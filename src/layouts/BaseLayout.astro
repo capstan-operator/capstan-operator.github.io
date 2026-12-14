@@ -9,7 +9,6 @@ interface Props {
   title: string;
   description: string;
   bodyClass: 'home' | 'docs';
-  defaultTheme?: 'light' | 'dark';
   version?: string;
   ogImage?: string;
   noindex?: boolean;
@@ -20,7 +19,6 @@ const {
   title,
   description,
   bodyClass,
-  defaultTheme = 'light',
   version = docsNav.defaultVersion,
   ogImage = '/og/index.png',
   noindex = false,
@@ -31,7 +29,7 @@ const imageUrl = new URL(ogImage, Astro.site).href;
 const jsonLdBlocks = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 ---
 <!doctype html>
-<html lang="en" data-theme={defaultTheme}>
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -69,12 +67,22 @@ const jsonLdBlocks = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd 
   {jsonLdBlocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   <script is:inline>
     (function () {
-      try {
-        var saved = localStorage.getItem('capstan-theme') || localStorage.getItem('capstan-docs-theme');
-        if (saved === 'light' || saved === 'dark') {
-          document.documentElement.setAttribute('data-theme', saved);
+      var root = document.documentElement;
+      var system = window.matchMedia('(prefers-color-scheme: dark)');
+      function saved() {
+        try {
+          var value = localStorage.getItem('capstan-theme');
+          return value === 'light' || value === 'dark' ? value : null;
+        } catch (e) {
+          return null;
         }
-      } catch (e) {}
+      }
+      function apply() {
+        root.setAttribute('data-theme', saved() || (system.matches ? 'dark' : 'light'));
+      }
+      apply();
+      system.addEventListener('change', apply);
+      window.addEventListener('storage', apply);
     })();
   </script>
 </head>
