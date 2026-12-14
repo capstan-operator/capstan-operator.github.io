@@ -3,3 +3,5 @@ dist/
 .astro/
 src/content/docs/
 src/data/docs-nav.json
+go.work
+go.work.sum
