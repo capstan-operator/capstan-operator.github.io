@@ -46,6 +46,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
   bodyClass="docs"
   defaultTheme="dark"
   version={version}
+  ogImage={`/og/docs/${version}/${slug}.png`}
 >
   <Link variant="skip" href="#content">Skip to content</Link>
   <Header client:load mode="docs" version={version} activeSlug={slug} />
