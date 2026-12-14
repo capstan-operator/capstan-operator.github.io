@@ -29,7 +29,7 @@ export default defineConfig({
     }),
     mdx(),
     react(),
-    sitemap(),
+    sitemap({ filter: (page) => new URL(page).pathname !== '/docs/' && !page.endsWith('/404/') }),
     pagefind(),
   ],
 });

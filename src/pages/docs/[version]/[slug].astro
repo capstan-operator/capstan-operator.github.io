@@ -6,7 +6,7 @@ import { DocsNavlist } from '../../../components/ui/docs-navlist';
 import { Header } from '../../../components/ui/header';
 import { Link } from '../../../components/ui/link';
 import { Pagination } from '../../../components/ui/pagination';
-import { docUrl, getNavGroups } from '../../../lib/docs';
+import { describeDoc, docUrl, getNavGroups } from '../../../lib/docs';
 
 export async function getStaticPaths() {
   const entries = await getCollection('docs');
@@ -38,11 +38,35 @@ const { entry, prev, next } = Astro.props;
 const { Content, headings } = await render(entry);
 const { title, group, version, slug } = entry.data;
 const groups = getNavGroups(version);
+const description = describeDoc(entry.body, `Capstan ${version} documentation: ${title}.`);
+const siteUrl = new URL(Astro.url.pathname, Astro.site).href;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    url: siteUrl,
+    image: absolute(`/og/docs/${version}/${slug}.png`),
+    isPartOf: { '@type': 'WebSite', name: 'Capstan', url: absolute('/') },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Docs', item: absolute(docUrl('installation', version)) },
+      { '@type': 'ListItem', position: 2, name: group },
+      { '@type': 'ListItem', position: 3, name: title, item: siteUrl },
+    ],
+  },
+];
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 <BaseLayout
   title={`${title} | Capstan docs`}
-  description={`Capstan ${version} documentation: ${title}.`}
+  description={description}
+  jsonLd={jsonLd}
   bodyClass="docs"
   defaultTheme="dark"
   version={version}
