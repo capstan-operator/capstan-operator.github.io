@@ -297,6 +297,10 @@ if [ "$quiet" = 0 ]; then
       printf 'export PATH="%s:\044PATH"\n' "$(home_path "$install_dir")" >&2
       ;;
   esac
+  if ! command -v go >/dev/null 2>&1; then
+    note "Install Go next:"
+    printf '%s\n' "https://capstan-operator.github.io/docs/0.x/installation/#before-you-start" >&2
+  fi
   note "Create your first operator:"
   printf 'capstan new my-operator\n' >&2
 fi
