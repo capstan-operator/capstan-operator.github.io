@@ -26,7 +26,14 @@ sgr() {
 short_path() {
   case "$1" in
     "$HOME") printf '~' ;;
-    "$HOME"/*) printf '~/%s' "${1#"$HOME"/}" ;;
+    "$HOME"/*) printf '\176/%s' "${1#"$HOME"/}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+home_path() {
+  case "$1" in
+    "$HOME"/*) printf '\044HOME/%s' "${1#"$HOME"/}" ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -96,7 +103,7 @@ cleanup() {
 header() {
   [ "$quiet" = 0 ] || return 0
   if styled; then
-    printf '%s  %s\n%s\n' "$(sgr 36 '┌')" "$(sgr '1;36' "$1")" "$(sgr 90 '│')" >&2
+    printf '%s  %s\n%s\n' "$(sgr 36 '╭')" "$(sgr '1;36' "$1")" "$(sgr 90 '│')" >&2
   else
     printf '%s\n' "$1" >&2
   fi
@@ -246,8 +253,8 @@ install_completion() {
 
   if [ "$shell_name" = zsh ]; then
     zsh_dir="$(dirname "$target")"
-    if ! zsh -c 'for d in $fpath; do [ "$d" = "$1" ] && exit 0; done; exit 1' zsh "$zsh_dir" 2>/dev/null; then
-      fpath_line="fpath=($zsh_dir \$fpath); autoload -Uz compinit; compinit"
+    if ! zsh -ic 'print -rl -- $fpath' </dev/null 2>/dev/null | grep -qxF "$zsh_dir"; then
+      fpath_line="fpath=($(home_path "$zsh_dir") \$fpath); autoload -Uz compinit; compinit"
     fi
   fi
 }
@@ -267,14 +274,29 @@ if [ -n "$fpath_line" ]; then
 fi
 
 if styled; then
-  printf '%s\n' "$(sgr 90 '│')" >&2
+  printf '%s\n' "$(sgr 90 "$(printf '\342\225\260')")" >&2
 fi
 
+note() {
+  if styled; then
+    printf '%s\n' "$(sgr 90 "$1")" >&2
+  else
+    printf '%s\n' "$1" >&2
+  fi
+}
+
 if [ "$quiet" = 0 ]; then
-  [ -z "$fpath_line" ] || [ -n "${CAPSTAN_MODIFY_RC:-}" ] || printf 'Add this line to your ~/.zshrc: %s\n' "$fpath_line" >&2
+  if [ -n "$fpath_line" ] && [ -z "${CAPSTAN_MODIFY_RC:-}" ]; then
+    note "Add the completion directory to fpath in ~/.zshrc:"
+    printf '%s\n' "$fpath_line" >&2
+  fi
   case ":$PATH:" in
     *":$install_dir:"*) ;;
-    *) printf 'Add %s to your PATH, for example: export PATH="%s:$PATH"\n' "$install_dir" "$install_dir" >&2 ;;
+    *)
+      note "Add capstan to your PATH:"
+      printf 'export PATH="%s:\044PATH"\n' "$(home_path "$install_dir")" >&2
+      ;;
   esac
-  printf 'Create your first operator: capstan new my-operator\n' >&2
+  note "Create your first operator:"
+  printf 'capstan new my-operator\n' >&2
 fi
