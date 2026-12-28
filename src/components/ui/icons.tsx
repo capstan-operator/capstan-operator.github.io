@@ -1,4 +1,5 @@
 import type { SVGProps } from 'react';
+import { cx } from './utils';
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
@@ -16,6 +17,17 @@ export function CapstanIcon(props: IconProps) {
         <path d="M16 13.6v15.4" />
         <path d="M9.8 19.1L6 21l10 5 10-5-3.8-1.9" />
         <path d="M6 21v3l10 5 10-5v-3" />
+      </g>
+    </svg>
+  );
+}
+
+export function ArrowMorphIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" {...sized(props, 16)} className={cx('morph', className)}>
+      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path className="morph-head" d="M10 7L15 12L10 17" />
+        <path className="morph-stem" d="M8 12H16" />
       </g>
     </svg>
   );

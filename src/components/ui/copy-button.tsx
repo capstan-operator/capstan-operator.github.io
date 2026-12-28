@@ -44,10 +44,11 @@ export function CopyButton({ text, variant = 'text', label = 'Copy code', classN
           <CopyIcon />
           <CheckIcon />
         </>
-      ) : copied ? (
-        'Copied'
       ) : (
-        'Copy'
+        <span className="swap" aria-hidden="true">
+          <span className="swap-from">Copy</span>
+          <span className="swap-to">Copied</span>
+        </span>
       )}
     </button>
   );

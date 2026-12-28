@@ -59,7 +59,7 @@ export function Header({ mode, version = docsNav.defaultVersion, activeSlug = ''
           </a>
           <ThemeToggle />
           {isHome ? (
-            <Button size="sm" href={docsHref} iconTrailing="›">
+            <Button size="sm" href={docsHref} iconTrailing="arrow">
               Get started
             </Button>
           ) : (
