@@ -90,8 +90,33 @@ code {
 .btn-primary { height: 40px; padding: 0 16px 0 20px; border-radius: 2px; }
 .btn-sm:hover, .btn-primary:hover { opacity: .86; }
 .btn-sm:active, .btn-primary:active { transform: scale(0.96); }
-.chev { font-size: 15px; line-height: 1; transform: translateY(-0.5px); transition: transform .15s ease; }
-.btn-sm:hover .chev, .btn-primary:hover .chev { transform: translate(2px, -0.5px); }
+.chev { display: inline-flex; font-size: 15px; line-height: 1; }
+.morph { overflow: visible; }
+.morph-head, .morph-stem { transition: transform .19s cubic-bezier(0.19,1,0.22,1), opacity .19s cubic-bezier(0.19,1,0.22,1); }
+.morph-stem { opacity: 0; transform: scaleX(0.5); transform-box: fill-box; transform-origin: left; }
+.flip { transform: scaleX(-1); }
+a:focus-visible .morph-head, a:focus-visible .morph-stem, button:focus-visible .morph-head, button:focus-visible .morph-stem { transition: none; }
+a:focus-visible .morph-head, button:focus-visible .morph-head { transform: translateX(2px); }
+a:focus-visible .morph-stem, button:focus-visible .morph-stem { opacity: 1; transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  a:hover .morph-head, button:hover .morph-head { transform: translateX(2px); }
+  a:hover .morph-stem, button:hover .morph-stem { opacity: 1; transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph-head, .morph-stem { transition: none; }
+  a:hover .morph-head, a:focus-visible .morph-head, button:hover .morph-head, button:focus-visible .morph-head { transform: none; }
+  .morph-stem, a:hover .morph-stem, a:focus-visible .morph-stem { transform: none; }
+}
+
+.swap.swap { display: inline-grid; overflow: hidden; vertical-align: middle; }
+.swap.swap > span { grid-area: 1 / 1; text-align: center; transition: opacity .2s cubic-bezier(0.23,1,0.32,1), transform .2s cubic-bezier(0.23,1,0.32,1), filter .2s cubic-bezier(0.23,1,0.32,1); }
+.swap.swap > .swap-from { opacity: 1; transform: translateY(0); filter: blur(0); }
+.swap.swap > .swap-to { opacity: 0; transform: translateY(-120%); filter: blur(5px); }
+.copied .swap.swap > .swap-from { opacity: 0; transform: translateY(120%); filter: blur(5px); }
+.copied .swap.swap > .swap-to { opacity: 1; transform: none; filter: blur(0); }
+@media (prefers-reduced-motion: reduce) {
+  .swap.swap > span, .copied .swap.swap > span { transform: none; filter: none; transition: opacity .15s; }
+}
 
 .ver-menu { position: relative; }
 .ver-menu summary {

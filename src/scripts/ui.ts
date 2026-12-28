@@ -1,16 +1,7 @@
 const resetTimers = new WeakMap<HTMLButtonElement, number>();
-const defaultLabels = new WeakMap<HTMLButtonElement, string>();
 
 function markCopied(button: HTMLButtonElement): void {
-  const isTextButton = button.dataset.icon === undefined;
-  if (isTextButton && !defaultLabels.has(button)) {
-    defaultLabels.set(button, button.textContent ?? 'Copy');
-  }
-
   button.classList.add('copied');
-  if (isTextButton) {
-    button.textContent = 'Copied';
-  }
 
   const prevTimer = resetTimers.get(button);
   if (prevTimer !== undefined) {
@@ -19,12 +10,6 @@ function markCopied(button: HTMLButtonElement): void {
 
   const timer = window.setTimeout(() => {
     button.classList.remove('copied');
-    if (isTextButton) {
-      const label = defaultLabels.get(button);
-      if (label !== undefined) {
-        button.textContent = label;
-      }
-    }
     resetTimers.delete(button);
   }, 1500);
 

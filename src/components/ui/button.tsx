@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { ArrowMorphIcon } from './icons';
 import { cx } from './utils';
 
 type Variant = 'primary' | 'unstyled';
@@ -7,7 +8,7 @@ type Size = 'base' | 'sm';
 interface ButtonOwnProps {
   variant?: Variant;
   size?: Size;
-  iconTrailing?: ReactNode;
+  iconTrailing?: 'arrow' | '↗';
   className?: string;
   children?: ReactNode;
 }
@@ -32,7 +33,7 @@ export function Button({ variant = 'primary', size = 'base', iconTrailing, class
       <>
         <span>{children}</span>
         <span className="chev" aria-hidden="true">
-          {iconTrailing}
+          {iconTrailing === 'arrow' ? <ArrowMorphIcon size={16} /> : iconTrailing}
         </span>
       </>
     );

@@ -63,7 +63,27 @@ const docsHeaderPlugin: ExpressiveCodePlugin = {
                 'data-copy': codeBlock.code,
                 'aria-label': 'Copy code',
               },
-              children: [{ type: 'text', value: 'Copy' }],
+              children: [
+                {
+                  type: 'element',
+                  tagName: 'span',
+                  properties: { className: ['swap'], 'aria-hidden': 'true' },
+                  children: [
+                    {
+                      type: 'element',
+                      tagName: 'span',
+                      properties: { className: ['swap-from'] },
+                      children: [{ type: 'text', value: 'Copy' }],
+                    },
+                    {
+                      type: 'element',
+                      tagName: 'span',
+                      properties: { className: ['swap-to'] },
+                      children: [{ type: 'text', value: 'Copied' }],
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },
